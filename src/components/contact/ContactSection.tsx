@@ -1,101 +1,224 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Send } from "lucide-react";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
+import {
+  Briefcase,
+  Building2,
+  Github,
+  Linkedin,
+  MessageCircle,
+  Send,
+} from "lucide-react";
+import {
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassTabs,
+} from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { SITE_LINKS, type VisitorMode } from "@/data/portfolio";
 
-export default function ContactSection() {
-    return (
-        <section id="contact" className="py-16 px-4 flex flex-col items-center justify-center bg-gradient-to-t from-black via-[#050505] to-transparent">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-center mb-12"
+interface ContactSectionProps {
+  mode: VisitorMode;
+  onModeChange: (mode: VisitorMode) => void;
+  prefilledMessage: string;
+  onPrefilledMessageChange: (value: string) => void;
+}
+
+export default function ContactSection({
+  mode,
+  onModeChange,
+  prefilledMessage,
+  onPrefilledMessageChange,
+}: ContactSectionProps) {
+  const isCompany = mode === "empresa";
+
+  return (
+    <section
+      id="contacto"
+      className="relative isolate bg-transparent py-10 sm:py-14"
+    >
+      <div
+        aria-hidden
+        className="refraction-field pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[460px] opacity-55"
+      />
+
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
+            Hablemos
+          </h2>
+          <p className="mt-2 text-sm text-[#a8b3c4] sm:text-base">
+            Cuéntame qué proceso quieres mejorar o en qué proyecto puedo
+            encajar.
+          </p>
+
+          <div className="mt-5 flex justify-center">
+            <GlassTabs<VisitorMode>
+              aria-label="Motivo de contacto"
+              value={mode}
+              onValueChange={onModeChange}
+              size="sm"
+              highlightClassName="bg-[#0050aa]"
+              className="border border-white/10 bg-white/[0.06]"
+              options={[
+                {
+                  value: "empresa",
+                  label: "Mi empresa",
+                  icon: <Building2 />,
+                },
+                {
+                  value: "contratacion",
+                  label: "Empleo",
+                  icon: <Briefcase />,
+                },
+              ]}
+            />
+          </div>
+        </div>
+
+        <form
+          action={SITE_LINKS.formSubmit}
+          method="POST"
+          className="surface-card-elevated mt-8 overflow-x-clip rounded-3xl p-5 sm:p-7"
+        >
+          <input
+            type="hidden"
+            name="_subject"
+            value={
+              isCompany
+                ? "Consulta de empresa desde web-juan-cv.vercel.app"
+                : "Oportunidad profesional desde web-juan-cv.vercel.app"
+            }
+          />
+          <input
+            type="hidden"
+            name="tipo_consulta"
+            value={isCompany ? "Empresa / Consultoría" : "Selección / Empleo"}
+          />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input
+            type="text"
+            name="_honey"
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field name="nombre" className="flex flex-col gap-1.5">
+              <FieldLabel className="text-xs font-medium text-[#9aa6b8]">
+                Nombre
+              </FieldLabel>
+              <GlassInput
+                name="nombre"
+                type="text"
+                required
+                size="lg"
+                clearLabel="Borrar nombre"
+                placeholder="Tu nombre"
+                className="w-full"
+              />
+            </Field>
+
+            <Field name="email" className="flex flex-col gap-1.5">
+              <FieldLabel className="text-xs font-medium text-[#9aa6b8]">
+                Email
+              </FieldLabel>
+              <GlassInput
+                name="email"
+                type="email"
+                required
+                size="lg"
+                clearLabel="Borrar email"
+                placeholder="tu@empresa.com"
+                className="w-full"
+              />
+            </Field>
+          </div>
+
+          <label className="mt-4 flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-[#9aa6b8]">Mensaje</span>
+            <textarea
+              name="mensaje"
+              required
+              rows={4}
+              value={prefilledMessage}
+              onChange={(e) => onPrefilledMessageChange(e.target.value)}
+              placeholder={
+                isCompany
+                  ? "¿Qué proceso o tarea repetitiva te gustaría simplificar?"
+                  : "Cuéntame brevemente sobre el puesto o el equipo."
+              }
+              className="w-full resize-none rounded-2xl border border-white/15 bg-[#080a0f]/80 px-4 py-3 text-sm text-white placeholder:text-[#6f7b8e] outline-none transition-colors focus:border-[#00b4d8]"
+            />
+          </label>
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <GlassButton
+              type="submit"
+              material="tinted"
+              size="lg"
+              icon={<Send />}
+              className="w-full bg-[#0050aa] text-white sm:w-auto"
             >
-                <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-600">
-                    Conectemos
-                </h2>
-                <p className="mt-4 text-gray-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-                    Usa el formulario y me llegará directamente al correo para poder responderte desde ahí.
-                </p>
-            </motion.div>
+              Enviar mensaje
+            </GlassButton>
+            <p className="text-center text-xs text-[#8d99ab] sm:text-right">
+              Llega directo a mi correo vía FormSubmit.
+            </p>
+          </div>
+        </form>
 
-            <motion.form
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                action="https://formsubmit.co/juansalanvila@gmail.com"
-                method="POST"
-                className="w-full max-w-3xl bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl backdrop-blur-sm"
-            >
-                <input type="hidden" name="_subject" value="Nuevo contacto desde web-juan-cv.vercel.app" />
-                <input type="hidden" name="_template" value="table" />
-                <input type="hidden" name="_captcha" value="false" />
-                <input type="text" name="_honey" className="hidden" tabIndex={-1} autoComplete="off" />
+        <div className="mt-6 flex justify-center">
+          <GlassButtonGroup
+            aria-label="Canales de contacto directo"
+            material="clear"
+            size="md"
+            tint={0.26}
+          >
+            <GlassButtonGroupItem asChild>
+              <a
+                href={SITE_LINKS.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle className="text-emerald-400" />
+                <span>WhatsApp</span>
+              </a>
+            </GlassButtonGroupItem>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem asChild>
+              <a
+                href={SITE_LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Linkedin className="text-sky-400" />
+                <span>LinkedIn</span>
+              </a>
+            </GlassButtonGroupItem>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem asChild>
+              <a
+                href={SITE_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Github />
+                <span>GitHub</span>
+              </a>
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <label className="flex flex-col gap-2 text-left">
-                        <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">Nombre</span>
-                        <input
-                            type="text"
-                            name="nombre"
-                            required
-                            placeholder="Tu nombre"
-                            className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-blue-400/70 transition-colors"
-                        />
-                    </label>
-
-                    <label className="flex flex-col gap-2 text-left">
-                        <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">Email</span>
-                        <input
-                            type="email"
-                            name="email"
-                            required
-                            placeholder="tu@email.com"
-                            className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-blue-400/70 transition-colors"
-                        />
-                    </label>
-                </div>
-
-                <label className="flex flex-col gap-2 text-left mb-4">
-                    <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">Asunto</span>
-                    <input
-                        type="text"
-                        name="asunto"
-                        required
-                        placeholder="¿Sobre qué quieres hablar?"
-                        className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-blue-400/70 transition-colors"
-                    />
-                </label>
-
-                <label className="flex flex-col gap-2 text-left mb-6">
-                    <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">Mensaje</span>
-                    <textarea
-                        name="mensaje"
-                        required
-                        rows={5}
-                        placeholder="Cuéntame brevemente en qué puedo ayudarte."
-                        className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-blue-400/70 transition-colors resize-none"
-                    />
-                </label>
-
-                <button
-                    type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white text-black px-5 py-3 text-sm font-semibold hover:bg-gray-200 transition-colors"
-                >
-                    <Send size={16} />
-                    Enviar mensaje
-                </button>
-
-                <p className="mt-4 text-xs text-gray-500 leading-relaxed text-center">
-                    El formulario usa FormSubmit para enviarme el mensaje por email sin backend propio.
-                </p>
-            </motion.form>
-
-            <footer className="mt-16 text-gray-600 text-sm font-mono text-center">
-                <p>&copy; {new Date().getFullYear()} Juan Salán Vila. All systems operational.</p>
-                <p className="mt-2 text-xs opacity-50">Built with Next.js, Tailwind & Love.</p>
-            </footer>
-        </section>
-    );
+        <footer className="mt-10 pb-[env(safe-area-inset-bottom)] text-center text-xs text-[#7c889b]">
+          © {new Date().getFullYear()} Juan Salán Vila · Las Palmas de Gran
+          Canaria
+        </footer>
+      </div>
+    </section>
+  );
 }

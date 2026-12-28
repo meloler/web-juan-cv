@@ -1,30 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  /* Base Colors */
-  --background: #050505;
-  --foreground: #ededed;
-  
-  /* Brand Colors */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
+
+:root,
+[data-theme="dark"] {
+  --background: #050608;
+  --surface: #0b0d12;
+  --surface-elevated: #11151e;
+  --foreground: #f2f4f8;
+  --muted-foreground: #a2adbe;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Brand Colors preserved from incumbent site */
   --color-primary: #003878;
   --color-primary-light: #0050aa;
-  --color-secondary: #00b4d8; /* Electric Blue accent */
-  
-  /* Academic Mode Colors (warm/brown tones) */
-  --color-academic-bg: #1a1510;
-  --color-academic-primary: #8B4513;
-  --color-academic-text: #e0d0c0;
+  --color-secondary: #00b4d8;
+
+  /* Liquid Glass UI dark surface token */
+  --glass-surface: #0c1018;
+  --ring: #3291ff;
 
   /* Fonts */
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-coolvetica);
   --font-mono: var(--font-geist-mono);
-}
 
-/* Academic Mode Overrides */
-:root.academic-mode {
-  --background: var(--color-academic-bg);
-  --foreground: var(--color-academic-text);
-  --color-primary: var(--color-academic-primary);
+  interpolate-size: allow-keywords;
 }
 
 @theme inline {
@@ -33,44 +35,158 @@
   --color-primary: var(--color-primary);
   --color-primary-light: var(--color-primary-light);
   --color-secondary: var(--color-secondary);
-  
+
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
-
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
-  --animate-slide-up: slide-up 0.5s ease-out forwards;
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    color-scheme: dark;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--color-secondary);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  }
 }
 
-@keyframes slide-up {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+/* Crisp display rendering for Coolvetica headings */
+h1,
+h2,
+h3 {
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  letter-spacing: 0.015em !important;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), sans-serif;
-  overflow-x: hidden;
-  transition: background-color 0.5s ease, color 0.5s ease;
+@layer base {
+
+  ::selection {
+    background: rgba(0, 180, 216, 0.28);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="slider"] {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
-/* Utilities */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-.glass-panel-hover {
-  transition: all 0.3s ease;
+::-webkit-scrollbar-track {
+  background: #06080c;
 }
-.glass-panel-hover:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+  border: 2px solid #06080c;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 180, 216, 0.45);
+}
+
+.refraction-field {
+  background:
+    radial-gradient(46% 52% at 50% 24%, rgba(0, 80, 170, 0.34) 0%, rgba(0, 80, 170, 0) 72%),
+    radial-gradient(38% 44% at 82% 28%, rgba(0, 180, 216, 0.2) 0%, rgba(0, 180, 216, 0) 70%),
+    radial-gradient(42% 40% at 18% 76%, rgba(0, 56, 120, 0.24) 0%, rgba(0, 56, 120, 0) 72%);
+}
+
+.refraction-band {
+  background:
+    radial-gradient(42% 85% at 16% 50%, rgba(0, 80, 170, 0.28) 0%, rgba(0, 80, 170, 0) 72%),
+    radial-gradient(38% 80% at 84% 50%, rgba(0, 180, 216, 0.18) 0%, rgba(0, 180, 216, 0) 72%),
+    #0a0d14;
+}
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-card-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Smooth infinite logo marquee */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
 }
